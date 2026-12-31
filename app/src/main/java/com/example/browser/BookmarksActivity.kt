@@ -15,12 +15,13 @@ class BookmarksActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        L.en = getSharedPreferences("lang", MODE_PRIVATE).getBoolean("en", L.en)
         setContentView(R.layout.activity_list)
-        title = "Zakładki"
+        title = L.t("Zakładki", "Bookmarks")
 
         val listView = findViewById<ListView>(R.id.listView)
         val btnClear = findViewById<Button>(R.id.btnClear)
-        btnClear.text = "Usuń wszystkie zakładki"
+        btnClear.text = L.t("Usuń wszystkie zakładki", "Delete all bookmarks")
 
         refreshList(listView)
 
@@ -41,7 +42,7 @@ class BookmarksActivity : AppCompatActivity() {
         }
 
         if (items.isEmpty()) {
-            items.add("Brak zakładek")
+            items.add(L.t("Brak zakładek", "No bookmarks"))
             urls.add("")
         }
 

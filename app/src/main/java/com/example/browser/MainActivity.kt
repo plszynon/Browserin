@@ -45,7 +45,7 @@ import java.net.URL
 
 class MainActivity : AppCompatActivity() {
 
-    private data class Tab(val webView: WebView, var title: String = "Nowa karta")
+    private data class Tab(val webView: WebView, var title: String = L.t("Nowa karta", "New tab"))
 
     private lateinit var webViewContainer: FrameLayout
     private lateinit var tabBarContainer: LinearLayout
@@ -72,9 +72,9 @@ class MainActivity : AppCompatActivity() {
                 val statusIdx = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
                 val titleIdx = cursor.getColumnIndex(DownloadManager.COLUMN_TITLE)
                 val status = if (statusIdx >= 0) cursor.getInt(statusIdx) else -1
-                val title = if (titleIdx >= 0) cursor.getString(titleIdx) else "plik"
+                val title = if (titleIdx >= 0) cursor.getString(titleIdx) else L.t("plik", "file")
                 if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                    saveDownloadRecord(title ?: "plik", id)
+                    saveDownloadRecord(title ?: L.t("plik", "file"), id)
                     if (title != null && title.endsWith(".apk", ignoreCase = true)) {
                         promptInstall(id, title)
                     }
@@ -133,7 +133,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        L.en = getSharedPreferences("lang", MODE_PRIVATE).getBoolean("en", L.en)
         setContentView(R.layout.activity_main)
+        findViewById<android.widget.EditText>(R.id.editUrl).hint = L.t("Wpisz adres strony lub szukaj...", "Search or enter address")
+        findViewById<android.widget.TextView>(R.id.incognitoBadge).text = L.t("🕶 Tryb incognito – historia nie jest zapisywana", "🕶 Incognito: history is not saved")
 
         loadBlockList()
         adblockEnabled = prefs.getBoolean("adblock_enabled", true)
@@ -246,7 +249,10 @@ class MainActivity : AppCompatActivity() {
             )
             params.setMargins(6, 6, 6, 6)
             pill.layoutParams = params
-            pill.setBackgroundColor(if (i == currentTabIndex) Color.parseColor("#DDDDDD") else Color.parseColor("#EEEEEE"))
+            pill.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 32f
+                setColor(Color.parseColor(if (i == currentTabIndex) "#322E47" else "#211E30"))
+            }
 
             val label = TextView(this)
             val title = tab.title.take(14)
@@ -338,7 +344,7 @@ class MainActivity : AppCompatActivity() {
                     true
                 } catch (e: Exception) {
                     filePathCallback = null
-                    Toast.makeText(this@MainActivity, "Nie można otworzyć wyboru plików", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, L.t("Nie można otworzyć wyboru plików", "Can’t open the file picker"), Toast.LENGTH_SHORT).show()
                     false
                 }
             }
@@ -377,11 +383,11 @@ class MainActivity : AppCompatActivity() {
                     return
                 }
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Problem z certyfikatem SSL")
-                    .setMessage("Ta strona ma niezaufany certyfikat. Kontynuować mimo to?")
-                    .setPositiveButton("Kontynuuj") { _, _ -> handler.proceed() }
-                    .setNegativeButton("Anuluj") { _, _ -> handler.cancel() }
-                    .setNeutralButton("Nie przypominaj ponownie") { _, _ ->
+                    .setTitle(L.t("Problem z certyfikatem SSL", "SSL certificate problem"))
+                    .setMessage(L.t("Ta strona ma niezaufany certyfikat. Kontynuować mimo to?", "This site has an untrusted certificate. Continue anyway?"))
+                    .setPositiveButton(L.t("Kontynuuj", "Continue")) { _, _ -> handler.proceed() }
+                    .setNegativeButton(L.t("Anuluj", "Cancel")) { _, _ -> handler.cancel() }
+                    .setNeutralButton(L.t("Nie przypominaj ponownie", "Don’t ask again")) { _, _ ->
                         if (host.isNotEmpty()) {
                             trustedSslHosts.add(host)
                             saveTrustedSslHosts()
@@ -398,7 +404,7 @@ class MainActivity : AppCompatActivity() {
                 // Ten listener łapie tylko przypadki, gdy nie zadziałało kliknięcie w <a>
                 Toast.makeText(
                     this,
-                    "Kliknij bezpośrednio w przycisk pobierania na stronie",
+                    L.t("Kliknij bezpośrednio w przycisk pobierania na stronie", "Tap the download button on the page"),
                     Toast.LENGTH_LONG
                 ).show()
                 return@setDownloadListener
@@ -416,15 +422,18 @@ class MainActivity : AppCompatActivity() {
 
                 val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
                 dm.enqueue(request)
-                Toast.makeText(this, "Pobieranie: $fileName", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, L.t("Pobieranie: $fileName", "Downloading: $fileName"), Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(this, "Nie udało się pobrać pliku: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, L.t("Nie udało się pobrać pliku: ${e.message}", "Download failed: ${e.message}"), Toast.LENGTH_LONG).show()
             }
         }
     }
 
     // Most JS <-> Android dostarczający listę zakładek do strony nowej karty
     private inner class NewTabBridge {
+        @JavascriptInterface
+        fun isEnglish(): Boolean = L.en
+
         @JavascriptInterface
         fun getBookmarksJson(): String {
             return prefs.getString("bookmarks", "[]") ?: "[]"
@@ -473,11 +482,11 @@ class MainActivity : AppCompatActivity() {
                     obj.put("time", System.currentTimeMillis())
                     arr.put(obj)
                     prefs.edit().putString("downloads", arr.toString()).apply()
-                    Toast.makeText(this@MainActivity, "Zapisano: $filename", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@MainActivity, L.t("Zapisano: $filename", "Saved: $filename"), Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 runOnUiThread {
-                    Toast.makeText(this@MainActivity, "Błąd zapisu pliku: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@MainActivity, L.t("Błąd zapisu pliku: ${e.message}", "Could not save file: ${e.message}"), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -513,16 +522,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun showMenu() {
         val options = arrayOf(
-            if (isIncognito) "Wyłącz tryb incognito" else "Włącz tryb incognito",
-            if (adblockEnabled) "Wyłącz adblock" else "Włącz adblock",
-            "Dodaj do zakładek",
-            "Zakładki",
-            "Historia",
-            "Zmień kolor motywu",
-            "Nowa karta",
-            "Pobrane pliki",
-            "Ustaw folder pobierania",
-            "Sprawdź aktualizacje"
+            if (isIncognito) L.t("Wyłącz tryb incognito", "Turn incognito off") else L.t("Włącz tryb incognito", "Turn incognito on"),
+            if (adblockEnabled) L.t("Wyłącz adblock", "Turn adblock off") else L.t("Włącz adblock", "Turn adblock on"),
+            L.t("Dodaj do zakładek", "Add bookmark"),
+            L.t("Zakładki", "Bookmarks"),
+            L.t("Historia", "History"),
+            L.t("Zmień kolor motywu", "Change theme color"),
+            L.t("Nowa karta", "New tab"),
+            L.t("Pobrane pliki", "Downloads"),
+            L.t("Ustaw folder pobierania", "Set download folder"),
+            L.t("Sprawdź aktualizacje", "Check for updates"),
+            L.t("Switch to English", "Przełącz na polski")
         )
         AlertDialog.Builder(this)
             .setTitle("Menu")
@@ -538,6 +548,10 @@ class MainActivity : AppCompatActivity() {
                     7 -> startActivity(Intent(this, DownloadsActivity::class.java))
                     8 -> showSetDownloadPathDialog()
                     9 -> checkForUpdates(true)
+                    10 -> {
+                        getSharedPreferences("lang", MODE_PRIVATE).edit().putBoolean("en", !L.en).apply()
+                        recreate()
+                    }
                 }
             }
             .show()
@@ -548,7 +562,7 @@ class MainActivity : AppCompatActivity() {
         incognitoBadge.visibility = if (isIncognito) View.VISIBLE else View.GONE
         Toast.makeText(
             this,
-            if (isIncognito) "Tryb incognito włączony" else "Tryb incognito wyłączony",
+            if (isIncognito) L.t("Tryb incognito włączony", "Incognito on") else L.t("Tryb incognito wyłączony", "Incognito off"),
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -580,16 +594,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun promptInstall(downloadId: Long, filename: String) {
         AlertDialog.Builder(this)
-            .setTitle("Pobrano plik APK")
+            .setTitle(L.t("Pobrano plik APK", "APK downloaded"))
             .setMessage("$filename\n\nCzy chcesz zainstalować tę aplikację?")
-            .setPositiveButton("Zatwierdź") { _, _ -> installDownloadedApk(downloadId) }
-            .setNegativeButton("Anuluj", null)
+            .setPositiveButton(L.t("Zatwierdź", "Confirm")) { _, _ -> installDownloadedApk(downloadId) }
+            .setNegativeButton(L.t("Anuluj", "Cancel"), null)
             .show()
     }
 
     private fun installDownloadedApk(downloadId: Long) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(this, "Zezwól ZenStar na instalowanie aplikacji w kolejnym ekranie", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, L.t("Zezwól ZenStar na instalowanie aplikacji w kolejnym ekranie", "Allow ZenStar to install apps on the next screen"), Toast.LENGTH_LONG).show()
             val settingsIntent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
             startActivity(settingsIntent)
             return
@@ -603,23 +617,23 @@ class MainActivity : AppCompatActivity() {
             installIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
             startActivity(installIntent)
         } catch (e: Exception) {
-            Toast.makeText(this, "Nie udało się otworzyć instalatora: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, L.t("Nie udało się otworzyć instalatora: ${e.message}", "Could not open installer: ${e.message}"), Toast.LENGTH_LONG).show()
         }
     }
 
     private fun showSetDownloadPathDialog() {
         val input = EditText(this)
-        input.hint = "np. ZenStar"
+        input.hint = L.t("np. ZenStar", "e.g. ZenStar")
         input.setText(prefs.getString("download_subfolder", "") ?: "")
         AlertDialog.Builder(this)
-            .setTitle("Folder pobierania")
+            .setTitle(L.t("Folder pobierania", "Download folder"))
             .setMessage("Pliki będą zapisywane w: Pobrane/[nazwa folderu]. Zostaw puste, aby zapisywać bezpośrednio w Pobranych.")
             .setView(input)
-            .setPositiveButton("Zapisz") { _, _ ->
+            .setPositiveButton(L.t("Zapisz", "Save")) { _, _ ->
                 prefs.edit().putString("download_subfolder", input.text.toString().trim()).apply()
-                Toast.makeText(this, "Zapisano ścieżkę pobierania", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, L.t("Zapisano ścieżkę pobierania", "Download folder saved"), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Anuluj", null)
+            .setNegativeButton(L.t("Anuluj", "Cancel"), null)
             .show()
     }
 
@@ -716,7 +730,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applySavedThemeColor() {
-        val savedColor = prefs.getInt("theme_color", Color.parseColor("#2196F3"))
+        val savedColor = prefs.getInt("theme_color", Color.parseColor("#211E30"))
         toolbar.setBackgroundColor(savedColor)
         window.statusBarColor = savedColor
     }
@@ -732,9 +746,9 @@ class MainActivity : AppCompatActivity() {
         grid.setPadding(24, 24, 24, 24)
 
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Wybierz kolor motywu")
+            .setTitle(L.t("Wybierz kolor motywu", "Pick a theme color"))
             .setView(grid)
-            .setNegativeButton("Anuluj", null)
+            .setNegativeButton(L.t("Anuluj", "Cancel"), null)
             .create()
 
         for (hex in colors) {

@@ -15,8 +15,9 @@ class HistoryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        L.en = getSharedPreferences("lang", MODE_PRIVATE).getBoolean("en", L.en)
         setContentView(R.layout.activity_list)
-        title = "Historia"
+        title = L.t("Historia", "History")
 
         val listView = findViewById<ListView>(R.id.listView)
         val btnClear = findViewById<Button>(R.id.btnClear)
@@ -40,7 +41,7 @@ class HistoryActivity : AppCompatActivity() {
         }
 
         if (items.isEmpty()) {
-            items.add("Historia jest pusta")
+            items.add(L.t("Historia jest pusta", "History is empty"))
             urls.add("")
         }
 

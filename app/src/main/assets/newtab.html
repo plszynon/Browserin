@@ -8,7 +8,7 @@
     body {
         margin: 0;
         padding: 0;
-        background: #202124;
+        background: #15131f;
         color: #e8eaed;
         font-family: sans-serif;
         display: flex;
@@ -28,7 +28,7 @@
         max-width: 500px;
         display: flex;
         align-items: center;
-        background: #303134;
+        background: #211e30;
         border-radius: 24px;
         padding: 12px 18px;
     }
@@ -134,5 +134,14 @@
     }
 </script>
 
+<script>
+if (window.AndroidNewTab && AndroidNewTab.isEnglish()) {
+  const d = [['Nowa karta','New tab'],['Brak zakładek — dodaj je przez Menu → "Dodaj do zakładek", a pojawią się tutaj jako skróty.','No bookmarks yet. Use Menu → "Add bookmark" and they will show up here.'],['Nie udało się wczytać skrótów.','Couldn\'t load shortcuts.'],['Szukaj','Search']];
+  const tr = v => d.reduce((a, [p, e]) => a.replace(p, e), v.replace(/\s+/g, ' ').trim());
+  document.title = 'New tab';
+  document.querySelectorAll('.logo, #emptyMsg').forEach(n => n.innerText = tr(n.innerText));
+  document.querySelectorAll('input').forEach(n => n.placeholder = 'Search or enter address');
+}
+</script>
 </body>
 </html>

@@ -2,7 +2,24 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="#15131F">
+
+
+    <!-- Pasek kart -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/tabBarContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp" />
+    </HorizontalScrollView>
 
     <!-- Pasek adresu i przyciski nawigacji -->
     <LinearLayout
@@ -45,6 +62,12 @@
             android:hint="Wpisz adres strony lub szukaj..."
             android:inputType="textUri"
             android:singleLine="true"
+            android:background="@drawable/url_bg"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:minHeight="40dp"
+            android:textColor="#ECE9F7"
+            android:textColorHint="#9B95B5"
             android:imeOptions="actionGo"
             android:layout_marginStart="4dp"
             android:layout_marginEnd="4dp" />
@@ -57,22 +80,6 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Menu" />
     </LinearLayout>
-
-    <!-- Pasek kart -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:id="@+id/tabBarContainer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp" />
-    </HorizontalScrollView>
-
     <ProgressBar
         android:id="@+id/progressBar"
         style="?android:attr/progressBarStyleHorizontal"
